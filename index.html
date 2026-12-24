@@ -3,172 +3,365 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI PLATO PRO</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#07130f">
+<title>Plato Billiards Pro</title>
+
 <style>
 *{box-sizing:border-box}
 body{
-margin:0;background:#080d18;color:white;
-font-family:Arial,sans-serif;text-align:center;
+ margin:0;background:#07130f;color:#fff;
+ font-family:Tahoma,Arial,sans-serif;
+ user-select:none;-webkit-user-select:none;
 }
-header{
-padding:18px;background:#111b2d;
-color:#32e6c1;font-size:23px;font-weight:bold;
+.app{max-width:900px;margin:auto;padding:15px}
+.header{text-align:center;padding:12px}
+.header h1{font-size:23px;margin:5px;color:#65f0b0}
+.header p{font-size:12px;color:#a6c3b5}
+.panel{
+ background:#10231b;border:1px solid #244c39;
+ border-radius:17px;padding:13px;margin:12px 0;
 }
-.info{color:#aab8ca;font-size:13px;padding:12px}
-#table{
-position:relative;width:94%;margin:12px auto;
-aspect-ratio:1.75;
-background:#087d53;
-border:12px solid #633b20;
-border-radius:15px;
-box-shadow:0 0 25px #000;
-overflow:hidden;
-touch-action:none;
+.status{display:flex;justify-content:space-between;
+ font-size:12px;color:#a9cdb9;margin-bottom:12px}
+.table-wrap{
+ width:100%;border-radius:16px;overflow:hidden;
+ background:#25180f;border:5px solid #9a6b3b;
+ box-shadow:0 10px 35px #0009;
+ touch-action:none;
 }
-.pocket{
-position:absolute;width:7%;aspect-ratio:1;
-background:#050505;border-radius:50%;
+canvas{display:block;width:100%;height:auto;touch-action:none}
+.buttons{
+ display:grid;grid-template-columns:repeat(2,1fr);
+ gap:9px;margin-top:12px;
 }
-.p1{top:-3%;left:-3%}
-.p2{top:-3%;right:-3%}
-.p3{bottom:-3%;left:-3%}
-.p4{bottom:-3%;right:-3%}
-.p5{top:46%;left:-3%}
-.p6{top:46%;right:-3%}
-#path{
-position:absolute;width:100%;height:100%;
-pointer-events:none;
-}
-.ball{
-position:absolute;width:5.5%;aspect-ratio:1;
-border-radius:50%;border:2px solid white;
-transform:translate(-50%,-50%);
-z-index:3;touch-action:none;
-}
-.white{background:white}
-.red{background:#e52d38}
-.yellow{background:#f5cf30}
-.controls{padding:10px}
 button{
-background:#13c9a5;color:#06131b;
-border:0;border-radius:10px;
-padding:13px 20px;margin:6px;
-font-weight:bold;font-size:14px;
+ border:1px solid #32654c;border-radius:12px;
+ background:#183c2b;color:white;padding:14px 5px;
+ font-size:13px;font-weight:bold;
 }
-select{
-padding:10px;border-radius:8px;
-background:#19283b;color:white;
+button.active{background:#087e4d;border-color:#51e6a3}
+button:active{transform:scale(.97)}
+.primary{background:#087e4d}
+.info{
+ font-size:12px;line-height:2;color:#b8d5c5;
 }
+.footer{text-align:center;color:#648a75;font-size:10px;padding:15px}
 </style>
 </head>
+
 <body>
-<header>⚡ AI PLATO PRO</header>
-<div class="info">سیستم رسم مسیر بیلیارد حرفه‌ای</div>
+<div class="app">
+ <div class="header">
+  <h1>🎱 PLATO BILLIARDS PRO</h1>
+  <p>سیستم هوشمند تمرین و محاسبه مسیر بیلیارد</p>
+ </div>
 
-<div id="table">
-<canvas id="path"></canvas>
-<div class="pocket p1"></div>
-<div class="pocket p2"></div>
-<div class="pocket p3"></div>
-<div class="pocket p4"></div>
-<div class="pocket p5"></div>
-<div class="pocket p6"></div>
-<div class="ball white" id="white" style="left:35%;top:50%"></div>
-<div class="ball red" id="red" style="left:65%;top:35%"></div>
-<div class="ball yellow" id="yellow" style="left:70%;top:70%"></div>
-</div>
+ <div class="panel">
+  <div class="status">
+   <span id="mode">حالت: نشانه‌گیری</span>
+   <span id="angle">زاویه: 0°</span>
+  </div>
 
-<div class="controls">
-<div>توپ هدف:
-<select id="target">
-<option value="red">توپ قرمز</option>
-<option value="yellow">توپ زرد</option>
-</select>
-</div>
-<button onclick="drawPath()">نمایش مسیر</button>
-<button onclick="resetPath()">پاک کردن مسیر</button>
-</div>
+  <div class="table-wrap">
+   <canvas id="table" width="1000" height="500"></canvas>
+  </div>
 
-<div class="info">
-توپ‌ها را با انگشت جابه‌جا کن و مسیر را رسم کن.
+  <div class="buttons">
+   <button id="aim" class="active">🎯 نشانه‌گیری</button>
+   <button id="move">✋ جابه‌جایی توپ</button>
+   <button id="show" class="primary">نمایش مسیر</button>
+   <button id="clear">پاک کردن مسیر</button>
+   <button id="reset">↺ تنظیم مجدد</button>
+   <button id="help">راهنمای استفاده</button>
+  </div>
+ </div>
+
+ <div class="panel info" id="message">
+  توپ سفید را در حالت جابه‌جایی حرکت بده.
+  سپس در حالت نشانه‌گیری، روی نقطه دلخواه میز بزن تا زاویه تغییر کند.
+  برای دیدن مسیر، نمایش مسیر را انتخاب کن.
+ </div>
+
+ <div class="footer">PLATO PRO • BILLIARDS TRAINING SYSTEM</div>
 </div>
 
 <script>
-const table=document.getElementById("table");
-const canvas=document.getElementById("path");
+const canvas=document.getElementById("table");
 const ctx=canvas.getContext("2d");
 
-function resize(){
-canvas.width=table.clientWidth;
-canvas.height=table.clientHeight;
-canvas.style.width="100%";
-canvas.style.height="100%";
+const W=1000,H=500;
+const bounds={l:65,r:935,t:65,b:435};
+const R=13;
+
+let balls=[
+ {x:270,y:250,color:"#f8f8f8",name:"سفید"},
+ {x:620,y:250,color:"#e32636",name:"هدف"}
+];
+
+let mode="aim";
+let aimPoint={x:780,y:250};
+let visible=true;
+let dragging=-1;
+let path=[];
+let angle=0;
+
+const pockets=[
+ [65,65],[500,60],[935,65],
+ [65,435],[500,440],[935,435]
+];
+
+function distance(a,b){
+ return Math.hypot(a.x-b.x,a.y-b.y);
 }
-resize();
-window.addEventListener("resize",resize);
 
-document.querySelectorAll(".ball").forEach(ball=>{
-let moving=false;
-ball.addEventListener("pointerdown",e=>{
-moving=true;
-ball.setPointerCapture(e.pointerId);
-});
-ball.addEventListener("pointermove",e=>{
-if(!moving)return;
-let r=table.getBoundingClientRect();
-let x=(e.clientX-r.left)/r.width*100;
-let y=(e.clientY-r.top)/r.height*100;
-ball.style.left=Math.max(4,Math.min(96,x))+"%";
-ball.style.top=Math.max(4,Math.min(96,y))+"%";
-});
-ball.addEventListener("pointerup",()=>moving=false);
-});
+function drawBall(b){
+ ctx.beginPath();
+ ctx.arc(b.x,b.y,R,0,Math.PI*2);
+ ctx.fillStyle=b.color;
+ ctx.fill();
+ ctx.fillStyle="#ffffff55";
+ ctx.beginPath();
+ ctx.arc(b.x-4,b.y-5,4,0,Math.PI*2);
+ ctx.fill();
+ ctx.strokeStyle="#ffffff55";
+ ctx.lineWidth=1;
+ ctx.stroke();
+}
 
-function pos(el){
-return {
-x:parseFloat(el.style.left)/100*canvas.width,
-y:parseFloat(el.style.top)/100*canvas.height
-};
+function drawTable(){
+ ctx.clearRect(0,0,W,H);
+
+ ctx.fillStyle="#49301e";
+ ctx.fillRect(0,0,W,H);
+
+ ctx.fillStyle="#12633d";
+ ctx.fillRect(bounds.l,bounds.t,
+ bounds.r-bounds.l,bounds.b-bounds.t);
+
+ ctx.strokeStyle="#64a57b";
+ ctx.lineWidth=3;
+ ctx.strokeRect(bounds.l,bounds.t,
+ bounds.r-bounds.l,bounds.b-bounds.t);
+
+ pockets.forEach(p=>{
+  ctx.beginPath();
+  ctx.arc(p[0],p[1],25,0,Math.PI*2);
+  ctx.fillStyle="#050907";
+  ctx.fill();
+ });
+
+ // خطوط راهنما
+ ctx.strokeStyle="#ffffff22";
+ ctx.lineWidth=1;
+ ctx.beginPath();
+ ctx.moveTo(500,65);
+ ctx.lineTo(500,435);
+ ctx.stroke();
+
+ ctx.beginPath();
+ ctx.arc(270,250,3,0,Math.PI*2);
+ ctx.fillStyle="#ffffff77";
+ ctx.fill();
+
+ if(visible) drawPath();
+
+ balls.forEach(drawBall);
+
+ // خط نشانه
+ if(mode==="aim"){
+  ctx.strokeStyle="#ffffff55";
+  ctx.setLineDash([8,8]);
+  ctx.beginPath();
+  ctx.moveTo(balls[0].x,balls[0].y);
+  ctx.lineTo(aimPoint.x,aimPoint.y);
+  ctx.stroke();
+  ctx.setLineDash([]);
+ }
+}
+
+function calculatePath(){
+ path=[];
+ let p={
+  x:balls[0].x,
+  y:balls[0].y
+ };
+
+ let dx=aimPoint.x-p.x;
+ let dy=aimPoint.y-p.y;
+ let len=Math.hypot(dx,dy);
+ if(len<1)return;
+
+ let vx=dx/len*7;
+ let vy=dy/len*7;
+
+ let targetHit=false;
+ let targetPos={x:balls[1].x,y:balls[1].y};
+ let targetV={x:0,y:0};
+ let cueV={x:vx,y:vy};
+
+ for(let i=0;i<1000;i++){
+  p.x+=cueV.x;
+  p.y+=cueV.y;
+
+  if(!targetHit && distance(p,targetPos)<R*2){
+   let nx=targetPos.x-p.x;
+   let ny=targetPos.y-p.y;
+   let d=Math.hypot(nx,ny)||1;
+   nx/=d;ny/=d;
+
+   let speed=cueV.x*nx+cueV.y*ny;
+   if(speed>0){
+    targetV.x=nx*speed;
+    targetV.y=ny*speed;
+    cueV.x-=targetV.x;
+    cueV.y-=targetV.y;
+   }
+   targetHit=true;
+  }
+
+  if(p.x<bounds.l+R || p.x>bounds.r-R){
+   cueV.x*=-1;
+   p.x=Math.max(bounds.l+R,Math.min(bounds.r-R,p.x));
+  }
+  if(p.y<bounds.t+R || p.y>bounds.b-R){
+   cueV.y*=-1;
+   p.y=Math.max(bounds.t+R,Math.min(bounds.b-R,p.y));
+  }
+
+  if(i%2===0)path.push({x:p.x,y:p.y,type:"cue"});
+
+  targetPos.x+=targetV.x;
+  targetPos.y+=targetV.y;
+
+  if(targetHit && i%2===0){
+   path.push({x:targetPos.x,y:targetPos.y,type:"target"});
+  }
+
+  cueV.x*=0.999;
+  cueV.y*=0.999;
+  targetV.x*=0.999;
+  targetV.y*=0.999;
+
+  if(Math.hypot(cueV.x,cueV.y)<0.12 &&
+     Math.hypot(targetV.x,targetV.y)<0.12)break;
+ }
 }
 
 function drawPath(){
-resetPath();
-let a=pos(document.getElementById("white"));
-let b=pos(document.getElementById(
-document.getElementById("target").value
-));
+ if(path.length===0)return;
 
-let dx=b.x-a.x,dy=b.y-a.y;
-let len=Math.hypot(dx,dy);
-let ux=dx/len,uy=dy/len;
-let endX=b.x+ux*canvas.width;
-let endY=b.y+uy*canvas.width;
+ function line(type,color){
+  let pts=path.filter(p=>p.type===type);
+  if(pts.length<2)return;
 
-ctx.lineWidth=3;
-ctx.strokeStyle="#ffffff";
-ctx.setLineDash([9,6]);
-ctx.beginPath();
-ctx.moveTo(a.x,a.y);
-ctx.lineTo(b.x,b.y);
-ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x,pts[0].y);
+  for(let i=1;i<pts.length;i++)
+   ctx.lineTo(pts[i].x,pts[i].y);
 
-ctx.strokeStyle="#ffe45c";
-ctx.beginPath();
-ctx.moveTo(b.x,b.y);
-ctx.lineTo(endX,endY);
-ctx.stroke();
-ctx.setLineDash([]);
+  ctx.strokeStyle=color;
+  ctx.lineWidth=4;
+  ctx.lineCap="round";
+  ctx.setLineDash([10,7]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+ }
 
-ctx.fillStyle="#ffffff";
-ctx.beginPath();
-ctx.arc(a.x,a.y,5,0,Math.PI*2);
-ctx.fill();
+ line("cue","#ffe66d");
+ line("target","#ff6262");
 }
 
-function resetPath(){
-ctx.clearRect(0,0,canvas.width,canvas.height);
+function render(){
+ drawTable();
+ requestAnimationFrame(render);
 }
+
+function coordinates(e){
+ const rect=canvas.getBoundingClientRect();
+ return {
+  x:(e.clientX-rect.left)*W/rect.width,
+  y:(e.clientY-rect.top)*H/rect.height
+ };
+}
+
+canvas.addEventListener("pointerdown",e=>{
+ e.preventDefault();
+ const p=coordinates(e);
+ canvas.setPointerCapture(e.pointerId);
+
+ if(mode==="move"){
+  dragging=balls.findIndex(b=>distance(b,p)<R*2);
+  if(dragging<0)dragging=0;
+ }else{
+  aimPoint=p;
+  angle=Math.atan2(p.y-balls[0].y,p.x-balls[0].x)*180/Math.PI;
+  document.getElementById("angle").textContent=
+   "زاویه: "+Math.round(angle)+"°";
+  visible=false;
+ }
+});
+
+canvas.addEventListener("pointermove",e=>{
+ const p=coordinates(e);
+
+ if(dragging>=0){
+  balls[dragging].x=Math.max(bounds.l+R,
+   Math.min(bounds.r-R,p.x));
+  balls[dragging].y=Math.max(bounds.t+R,
+   Math.min(bounds.b-R,p.y));
+  visible=false;
+ }
+});
+
+function stopDrag(){dragging=-1}
+canvas.addEventListener("pointerup",stopDrag);
+canvas.addEventListener("pointercancel",stopDrag);
+
+document.getElementById("aim").onclick=()=>{
+ mode="aim";
+ updateMode();
+};
+document.getElementById("move").onclick=()=>{
+ mode="move";
+ updateMode();
+};
+
+function updateMode(){
+ document.getElementById("aim").classList.toggle("active",mode==="aim");
+ document.getElementById("move").classList.toggle("active",mode==="move");
+ document.getElementById("mode").textContent=
+ mode==="aim"?"حالت: نشانه‌گیری":"حالت: جابه‌جایی توپ";
+}
+
+document.getElementById("show").onclick=()=>{
+ calculatePath();
+ visible=true;
+ document.getElementById("message").textContent=
+ "مسیر پیش‌بینی‌شده نمایش داده شد. خط زرد مسیر توپ سفید و خط قرمز مسیر توپ هدف است.";
+};
+
+document.getElementById("clear").onclick=()=>{
+ path=[];
+ visible=false;
+};
+
+document.getElementById("reset").onclick=()=>{
+ balls=[
+  {x:270,y:250,color:"#f8f8f8",name:"سفید"},
+  {x:620,y:250,color:"#e32636",name:"هدف"}
+ ];
+ aimPoint={x:780,y:250};
+ path=[];
+ visible=false;
+};
+
+document.getElementById("help").onclick=()=>{
+ document.getElementById("message").textContent=
+ "۱. جابه‌جایی توپ را انتخاب کن و توپ‌ها را حرکت بده. ۲. نشانه‌گیری را انتخاب کن و نقطه جهت را روی میز لمس کن. ۳. نمایش مسیر را بزن. زرد مسیر توپ سفید و قرمز مسیر توپ هدف است.";
+};
+
+render();
 </script>
 </body>
 </html>
